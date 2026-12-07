@@ -104,3 +104,9 @@ export const S = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center',
   },
 });
+
+// Text for the one-screen home: ignores the phone's "large font" setting beyond a small
+// bump, otherwise the fixed one-screen layout can't fit.
+export function T(props: React.ComponentProps<typeof Text>) {
+  return <Text maxFontSizeMultiplier={1.05} {...props} />;
+}
