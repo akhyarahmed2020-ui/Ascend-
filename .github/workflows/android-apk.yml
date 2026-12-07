@@ -1,9 +1,10 @@
 name: Build Android APK
 
 # Builds an installable APK of the app.
-# - On every pull request: the APK is attached to the workflow run (Artifacts section).
-# - On every push to main (or a manual run): it is also published as a GitHub Release,
+# - On every push to main (or a manual run): published as a GitHub Release,
 #   so the latest one is always at /releases/latest.
+# - On every pull request: published as a "preview" pre-release for that PR (replaced on
+#   each new push), so a change can be tried on the phone before it is merged.
 
 on:
   push:
@@ -81,3 +82,17 @@ jobs:
             --title "Ascend ${{ steps.apk.outputs.version }} (build ${{ github.run_number }})" \
             --notes "Open this page on your Android phone, tap **${{ steps.apk.outputs.name }}** below to download it, then open the file to install. If Android asks, allow installs from your browser or Files app." \
             --latest
+
+      - name: Publish PR preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="preview-pr${{ github.event.pull_request.number }}"
+          gh release delete "$TAG" --repo "${{ github.repository }}" --cleanup-tag --yes || true
+          gh release create "$TAG" "${{ steps.apk.outputs.name }}" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.event.pull_request.head.sha }}" \
+            --title "Preview: PR #${{ github.event.pull_request.number }} (build ${{ github.run_number }})" \
+            --notes "Test build of pull request #${{ github.event.pull_request.number }}. On your Android phone, tap **${{ steps.apk.outputs.name }}** below to download it, then open the file to install. If Android asks, allow installs from your browser or Files app." \
+            --prerelease

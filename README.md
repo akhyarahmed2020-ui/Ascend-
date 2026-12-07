@@ -13,7 +13,7 @@ A phone app that turns your day into a game. Three routines (Morning, Day, Night
 
 A new APK is built automatically every time a change lands on `main`. Installing a newer one updates the app and keeps your data.
 
-You can also grab an APK from any pull request: open the PR → **Checks** → *Build Android APK* → **Summary** → **Artifacts**.
+Every pull request also gets a test build on the [Releases page](https://github.com/akhyarahmed2020-ui/ascend-/releases), named *Preview: PR #…*, so you can try a change before it's merged.
 
 ## iPhone
 
