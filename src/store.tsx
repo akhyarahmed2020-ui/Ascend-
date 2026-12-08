@@ -31,7 +31,7 @@ type Ctx = {
   addTask: (r: RoutineId) => Task;
   removeTask: (r: RoutineId, id: string) => void;
   setRoutineMinutes: (r: RoutineId, minutes: number) => void;
-  resetAll: () => void;
+  resetProgress: () => void;
 };
 
 const StoreCtx = createContext<Ctx | null>(null);
@@ -201,7 +201,9 @@ export function StoreProvider({ children, onReady }: { children: React.ReactNode
       setRoutineMinutes: (r: RoutineId, minutes: number) => update((d) => ({
         ...d, routines: { ...d.routines, [r]: { ...d.routines[r], minutes: Math.max(1, Math.min(720, Math.round(minutes))) } },
       })),
-      resetAll: () => setData(defaultData()),
+      // Erases progress only: ticked tasks, streaks, stats and calendar days.
+      // Pictures, themes, colours, name, categories and routine setup stay.
+      resetProgress: () => update((d) => ({ ...d, days: {}, timers: {}, firstDay: today })),
     };
   }, [data, now, today, update]);
 

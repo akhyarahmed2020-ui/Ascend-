@@ -29,7 +29,7 @@ Apple doesn't allow installing apps from a download link the way Android does, s
 - **Routine screens:** your header picture, a master timer for the whole routine, and the checklist. Tap a task name for a focus timer over a blurred background. Tap **Edit** to rename tasks, change their category or focus length, add or remove tasks, and set the routine length.
 - **Calendar:** every day is coloured by its end-of-day level. Tap the month to see the whole year; step 10 years back or forward.
 - **Streak:** a day counts when at least one routine is fully finished.
-- **Settings** (top-right button): name, avatar pictures, header pictures, 12 themes, accent colours, routine glow colours, categories (add, rename, remove), and reset.
+- **Settings** (top-right button): name, avatar pictures, header pictures, 12 themes, accent colours, routine glow colours, categories (add, rename, remove). A small "reset all progress" link sits at the very bottom and needs you to type RESET, so progress can't be erased by accident.
 - **Private:** all data stays on the phone. Nothing is uploaded.
 
 ## For developers

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useStore } from '../store';
@@ -40,6 +40,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const insets = useSafeAreaInsets();
   const [newCat, setNewCat] = useState('');
   const [name, setName] = useState(st.name);
+  const [resetOpen, setResetOpen] = useState(false);
 
   const pics: [PictureKey, string][] = [['home', 'Dashboard header'], ['morning', 'Morning header'], ['day', 'Day header'], ['night', 'Night header']];
   const ringFor = (i: number) => (i === 0 ? st.stateColors.timeout : i === 1 ? C.lineHi : i === 5 ? st.stateColors.full : st.stateColors.progress);
@@ -163,13 +164,41 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
           </View>
         </Section>
 
-        <Section title="Your data" hint="Everything stays on this phone. Nothing is uploaded anywhere.">
-          <Btn label="Reset everything" color="#FF7A50" onPress={() => Alert.alert('Reset everything?', 'This wipes your history, tasks, pictures and settings on this phone.', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Reset', style: 'destructive', onPress: () => { store.resetAll(); setName('Player'); } },
-          ])} />
-        </Section>
+        <View style={{ marginTop: 24, gap: 6, alignItems: 'center' }}>
+          <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted, textAlign: 'center' }}>Everything stays on this phone. Nothing is uploaded anywhere.</Text>
+          <Pressable onPress={() => setResetOpen(true)} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: F.body, fontSize: 12, color: C.muted, textDecorationLine: 'underline' }}>Advanced · reset all progress…</Text>
+          </Pressable>
+        </View>
       </ScrollView>
+      {resetOpen && <ResetDialog onClose={() => setResetOpen(false)} onErase={() => { store.resetProgress(); setResetOpen(false); }} />}
     </View>
+  );
+}
+
+function ResetDialog({ onClose, onErase }: { onClose: () => void; onErase: () => void }) {
+  const [typed, setTyped] = useState('');
+  const ok = typed.trim().toUpperCase() === 'RESET';
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 24 }}>
+        <View style={{ backgroundColor: C.card, borderRadius: 20, borderWidth: 2, borderColor: C.line, padding: 20, gap: 12 }}>
+          <Text style={{ fontFamily: F.display, fontSize: 20, color: C.text }}>Reset all progress?</Text>
+          <Text style={{ fontFamily: F.body, fontSize: 14, color: C.textDim, lineHeight: 20 }}>
+            This permanently erases:{'\n'}• every ticked task and day of history{'\n'}• your streaks{'\n'}• your character stats{'\n'}• your calendar days
+          </Text>
+          <Text style={{ fontFamily: F.body, fontSize: 13, color: C.muted, lineHeight: 18 }}>
+            Your pictures, theme, colours, name, categories and routine tasks stay.
+          </Text>
+          <Text style={S.label}>Type RESET to confirm</Text>
+          <TextInput value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} placeholder="RESET" placeholderTextColor={C.lineHi}
+            style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2, borderColor: ok ? '#FF7A50' : C.line, backgroundColor: C.bg, color: C.text, fontSize: 16, fontFamily: F.semi }} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Btn label="Cancel" color={C.textDim} onPress={onClose} style={{ flex: 1 }} />
+            <Btn label="Erase" filled color="#FF5A3C" disabled={!ok} onPress={onErase} style={{ flex: 1 }} />
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 }
