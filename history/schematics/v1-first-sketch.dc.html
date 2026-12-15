@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App prototype skeleton</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4338CA}a:hover{color:#312E81}
+button{font-family:inherit}
+@keyframes weakflash{0%,100%{opacity:1}50%{opacity:.35}}
+.weak{animation:weakflash 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.weak{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F6F6F9; font-family: Inter, system-ui, sans-serif; color: #1C1C28; overflow: hidden">
+  <header style="padding: 28px 24px 16px; display: flex; flex-direction: column; gap: 4px; background: #FFFFFF; border-bottom: 1px solid #E4E4EC">
+    <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{closeRoutine}}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: none; background: transparent; color: #4338CA; font-size: 15px; font-weight: 600; cursor: pointer">‹ Home</button>
+    </sc-if>
+    <sc-if value="{{notInRoutine}}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B5B6E">Schematic · skeleton</span>
+    </sc-if>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">{{screenTitle}}</h1>
+  </header>
+
+  <main style="flex-grow: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+    <sc-if value="{{notInRoutine}}" hint-placeholder-val="{{ true }}">
+      <div style="border: 2px dashed #C5C5D6; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; background: #FFFFFF">
+        <span style="font-size: 13px; font-weight: 600; color: #4338CA">{{noteLabel}}</span>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3A3A4D">{{screenNote}}</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #FFFFFF; border: 2px solid #E4E4EC">
+        <span style="font-size: 14px; font-weight: 700">Streak</span>
+        <span style="font-size: 12px; color: #5B5B6E">Always visible · format TBD</span>
+      </div>
+      <span style="font-size: 13px; font-weight: 600; color: #5B5B6E">Today's routines · tap to open</span>
+      <sc-for list="{{routines}}" as="r" hint-placeholder-count="3">
+        <button type="button" onClick="{{r.open}}" style="{{r.style}}">
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+            <span style="display: flex; justify-content: space-between; align-items: baseline">
+              <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700">{{r.label}}</span>
+              <span style="font-size: 14px; font-weight: 600">{{r.badge}}</span>
+            </span>
+            <span style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: {{r.track}}"><span style="{{r.bar}}"></span></span>
+          </span>
+        </button>
+      </sc-for>
+      <div style="padding: 12px 16px; border-radius: 16px; background: #FFFFFF; border: 2px solid #E4E4EC; display: flex; flex-direction: column; gap: 7px">
+        <span style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 14px; font-weight: 700">Character stats</span>
+          <span style="font-size: 11px; color: #5B5B6E">0–100 · last 30 days · sample</span>
+        </span>
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr) 30px; align-items: center; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; color: #3A3A4D">{{c.name}}</span>
+            <div class="{{c.cls}}" style="height: 12px; border-radius: 6px; background: #E4E4EC; overflow: hidden; display: flex">
+              <div style="{{c.bar}}"></div>
+            </div>
+            <span style="{{c.scoreStyle}}">{{c.score}}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 11px; font-weight: 600; color: #B42318">Weakest stat flashes: {{weakest}}</span>
+      </div>
+      <div style="min-height: 52px; border: 2px dashed #C5C5D6; border-radius: 14px; display: flex; align-items: center; justify-content: center">
+        <span style="font-size: 12px; color: #5B5B6E">30-day category graph · chart type TBD</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 16px; background: #FFFFFF; border: 2px solid #E4E4EC">
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 600; color: #5B5B6E">Master timer · {{taskCount}} tasks · tap a task to focus</span>
+            <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">{{routineClock}}</span>
+          </span>
+          <button type="button" onClick="{{toggleRoutineTimer}}" style="min-height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">{{routineTimerLabel}}</button>
+        </div>
+      </sc-if>
+      <sc-for list="{{tasks}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4EC">
+          <button type="button" onClick="{{t.check}}" aria-label="{{t.checkLabel}}" aria-pressed="{{t.done}}" style="{{t.boxStyle}}">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+          </button>
+          <button type="button" onClick="{{t.tap}}" style="{{t.nameStyle}}">{{t.name}}</button>
+          <span style="font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; background: #EEF0FB; color: #3730A3; white-space: nowrap">{{t.cat}}</span>
+        </div>
+      </sc-for>
+      <button type="button" onClick="{{completeRoutine}}" style="{{completeStyle}}">{{completeLabel}}</button>
+    </sc-if>
+
+    <sc-if value="{{isOtherTab}}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{slots}}" as="slot" hint-placeholder-count="3">
+        <div style="height: 88px; border-radius: 14px; background: #ECECF3; display: flex; align-items: center; justify-content: center">
+          <span style="font-size: 13px; color: #5B5B6E">{{slot.label}}</span>
+        </div>
+      </sc-for>
+    </sc-if>
+  </main>
+
+  <nav aria-label="Main tabs" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #E4E4EC; padding: 8px 8px 20px">
+    <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+      <button type="button" onClick="{{tab.pick}}" aria-label="{{tab.label}}" style="{{tab.style}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"></rect></svg>
+        <span style="font-size: 12px; font-weight: 600">{{tab.label}}</span>
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{focusOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 32px; background: rgba(28, 28, 40, 0.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px)">
+      <div role="dialog" aria-label="Focus timer" style="width: 100%; box-sizing: border-box; padding: 28px 24px; border-radius: 24px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 14px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B5B6E">Focus timer</span>
+        <span style="font-size: 18px; font-weight: 600">{{focusName}}</span>
+        <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 64px; font-weight: 700; color: {{accent}}">{{focusClock}}</span>
+        <span style="font-size: 12px; color: #5B5B6E">Optional task timer · length to be agreed (5 min shown)</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%">
+          <button type="button" onClick="{{toggleFocusTimer}}" style="min-height: 48px; border: 2px solid {{accent}}; border-radius: 14px; background: #FFFFFF; color: {{accent}}; font-size: 15px; font-weight: 600; cursor: pointer">{{focusTimerLabel}}</button>
+          <button type="button" onClick="{{finishFocus}}" style="min-height: 48px; border: none; border-radius: 14px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Done</button>
+        </div>
+        <button type="button" onClick="{{closeFocus}}" style="min-height: 44px; border: none; background: transparent; color: #5B5B6E; font-size: 14px; font-weight: 600; cursor: pointer">Close</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4338CA","options":["#4338CA","#0F766E","#C2410C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'home', done: {}, open: null, checked: {}, mode: 'routine', focus: null,
+      routineLeft: 1800, routineRunning: false, focusLeft: 300, focusRunning: false };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state, next = {};
+      if (s.routineRunning && s.routineLeft > 0) next.routineLeft = s.routineLeft - 1;
+      if (s.focusRunning && s.focusLeft > 0) next.focusLeft = s.focusLeft - 1;
+      if (Object.keys(next).length) this.setState(next);
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  clock(n) { const m = Math.floor(n / 60), s = n % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  renderVals() {
+    const accent = this.props.accent ?? '#4338CA';
+    const s = this.state;
+    const defs = [
+      { id: 'home', label: 'Home', note: 'One screen, no scrolling. Progress and streaks always visible.' },
+      { id: 'quests', label: 'Quests', note: 'Placeholder. Waiting on agreed items from the features thread.' },
+      { id: 'rewards', label: 'Rewards', note: 'Placeholder for reward or progress mechanics, once agreed.' },
+      { id: 'profile', label: 'Profile', note: 'Placeholder for settings and personal stats, if agreed.' }
+    ];
+    const rdefs = [{ id: 'morning', label: 'Morning' }, { id: 'day', label: 'Day' }, { id: 'night', label: 'Night' }];
+    const cur = defs.find((d) => d.id === s.tab) || defs[0];
+    const openR = rdefs.find((r) => r.id === s.open);
+    const inRoutine = cur.id === 'home' && !!openR;
+    const tabBase = 'min-height: 52px; border: none; background: transparent; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; ';
+    const rbase = 'min-height: 58px; width: 100%; border-radius: 16px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; ';
+    const routines = rdefs.map((r) => {
+      const c = s.checked[r.id] || {};
+      const n = [0, 1, 2, 3, 4].filter((i) => c[i]).length;
+      const full = n === 5;
+      return {
+      label: r.label,
+      track: full ? 'rgba(255,255,255,0.35)' : '#E4E4EC',
+      bar: 'height: 100%; width: ' + (n * 20) + '%; background: ' + (full ? '#FFFFFF' : accent) + ';',
+      sub: s.done[r.id] ? 'Completed. Reward visual to be designed' : 'Timed checklist · steps not defined yet',
+      badge: full ? 'All 5 done' : n + ' of 5 done',
+      open: () => this.setState({ open: r.id, focus: null, routineLeft: 1800, routineRunning: false }),
+      style: rbase + (full ? 'background: ' + accent + '; color: #FFFFFF; border: 2px solid ' + accent + ';' : 'background: #FFFFFF; color: #1C1C28; border: 2px solid #E4E4EC;')
+      };
+    });
+    const ck = (openR && s.checked[openR.id]) || {};
+    const setCk = (i, v) => this.setState({ checked: { ...s.checked, [openR.id]: { ...ck, [i]: v } } });
+    
+    const tasks = [0, 1, 2, 3, 4].map((i) => ({
+      name: 'Task ' + (i + 1) + ' (TBD)',
+      done: !!ck[i],
+      checkLabel: 'Mark task ' + (i + 1) + ' done',
+      cat: ['Work', 'Social', 'Family', 'Personal discipline', 'Work'][i],
+      check: () => setCk(i, !ck[i]),
+      tap: () => this.setState({ focus: i, focusLeft: 300, focusRunning: false }),
+      boxStyle: 'width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; ' + (ck[i] ? 'background: ' + accent + '; border: 2px solid ' + accent + ';' : 'background: #FFFFFF; border: 2px solid #C5C5D6;'),
+      nameStyle: 'flex-grow: 1; min-height: 44px; border: none; background: transparent; text-align: left; font-size: 15px; font-weight: 500; cursor: pointer; ' + (ck[i] ? 'color: #5B5B6E; text-decoration: line-through;' : 'color: #1C1C28;')
+    }));
+    const allDone = tasks.every((t) => t.done);
+    const catData = [['Social', 40], ['Personal discipline', 70], ['Work', 85], ['Family', 30]];
+    const minScore = Math.min(...catData.map((c) => c[1]));
+    return {
+      accent,
+      isHome: cur.id === 'home' && !inRoutine,
+      isOtherTab: cur.id !== 'home',
+      inRoutine, notInRoutine: !inRoutine,
+      screenTitle: inRoutine ? openR.label + ' routine' : cur.label,
+      noteLabel: cur.id === 'home' ? 'Agreed so far' : 'Placeholder screen',
+      screenNote: cur.note,
+      routines,
+      closeRoutine: () => this.setState({ open: null, routineRunning: false, focus: null }),
+      taskCount: tasks.length,
+      routineClock: this.clock(s.routineLeft),
+      routineTimerLabel: s.routineRunning ? 'Pause' : 'Start',
+      toggleRoutineTimer: () => this.setState({ routineRunning: !s.routineRunning }),
+      tasks,
+      cats: catData.map((c) => ({ name: c[0], score: c[1], cls: c[1] === minScore ? 'weak' : '',
+        bar: 'height: 100%; width: ' + c[1] + '%; background: ' + (c[1] === minScore ? '#D92D20' : accent) + ';',
+        scoreStyle: 'font-size: 13px; font-weight: 700; text-align: right; color: ' + (c[1] === minScore ? '#B42318' : '#1C1C28') + ';' })),
+      weakest: catData.find((c) => c[1] === minScore)[0],
+      completeLabel: allDone ? 'Complete routine' : 'Check off all tasks to complete',
+      completeStyle: 'min-height: 52px; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; ' + (allDone ? 'background: ' + accent + '; color: #FFFFFF;' : 'background: #ECECF3; color: #5B5B6E;'),
+      completeRoutine: () => { if (allDone) this.setState({ done: { ...s.done, [openR.id]: true }, open: null, routineRunning: false }); },
+      focusOpen: inRoutine && s.focus !== null,
+      focusName: s.focus !== null ? 'Task ' + (s.focus + 1) + ' (TBD)' : '',
+      focusClock: this.clock(s.focusLeft),
+      focusTimerLabel: s.focusRunning ? 'Pause' : 'Start',
+      toggleFocusTimer: () => this.setState({ focusRunning: !s.focusRunning }),
+      finishFocus: () => { setCk(s.focus, true); this.setState({ focus: null, focusRunning: false }); },
+      closeFocus: () => this.setState({ focus: null, focusRunning: false }),
+      slots: [{ label: 'Content block (TBD)' }, { label: 'Content block (TBD)' }, { label: 'Content block (TBD)' }],
+      tabs: defs.map((d) => ({
+        label: d.label,
+        pick: () => this.setState({ tab: d.id, open: null, focus: null, routineRunning: false }),
+        style: tabBase + (d.id === cur.id ? 'color: ' + accent + '; background: #EEF0FB;' : 'color: #5B5B6E;')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

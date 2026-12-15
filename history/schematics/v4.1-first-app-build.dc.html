@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard prototype, Galaxy S24 Ultra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+a{color:#FF4F1F}a:hover{color:#FF7A50}
+button{font-family:inherit}
+@keyframes weakflash{0%,100%{opacity:1}50%{opacity:.35}}
+.weak{animation:weakflash 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.weak{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; max-width: 100vw; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #0E0E10; font-family: Inter, system-ui, sans-serif; color: #F4F4F6; overflow: hidden">
+  <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+    <header style="{{homeHeroStyle}}">
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 14, 16, 0.1) 0%, rgba(14, 14, 16, 0) 30%, rgba(14, 14, 16, 0.75) 75%, #0E0E10 100%)"></div>
+      <button type="button" onClick="{{openSettings}}" aria-label="Settings" style="position: absolute; top: 32px; right: 16px; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+      <div style="position: relative; display: flex; align-items: center; gap: 16px">
+        <div style="width: 108px; height: 108px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+          <div role="img" aria-label="{{avatarAria}}" style="{{avatarStyle}}"><svg width="100%" height="100%" viewBox="0 0 60 60" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="25" r="2.5" fill="#FFFFFF"></circle><circle cx="38" cy="25" r="2.5" fill="#FFFFFF"></circle><path d="{{avatarMouth}}"></path></svg></div>
+        </div>
+        <div style="display: flex; flex-direction: column; justify-content: center; gap: 4px; flex-grow: 1; min-width: 0">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #E4E4EC">Player</span>
+          <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 700; color: #FFFFFF; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{userName}}</span>
+          <span style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: {{powerColor}}">{{powerTier}}</span>
+            <span style="font-size: 12px; font-weight: 600; color: #E4E4EC">Power {{powerDone}}/{{powerMax}}</span>
+          </span>
+          <div aria-hidden="true" style="display: grid; grid-template-columns: {{powerCols}}; gap: 2px">
+            <sc-for list="{{powerSegs}}" as="seg" hint-placeholder-count="15">
+              <span style="{{seg.style}}"></span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </header>
+  </sc-if>
+  <sc-if value="{{isYear}}" hint-placeholder-val="{{ false }}">
+    <header style="padding: 40px 16px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0E0E10">
+      <button type="button" onClick="{{goHome}}" style="min-height: 44px; padding: 0 8px; border: none; background: transparent; color: #FF7A50; font-size: 15px; font-weight: 600; cursor: pointer">‹ Home</button>
+      <div style="display: flex; align-items: center; gap: 4px">
+        <button type="button" onClick="{{prevYear}}" aria-label="Previous year" disabled="{{atMinYear}}" style="{{prevStyle}}">‹</button>
+        <h1 style="margin: 0; min-width: 84px; text-align: center; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">{{viewYear}}</h1>
+        <button type="button" onClick="{{nextYear}}" aria-label="Next year" disabled="{{atMaxYear}}" style="{{nextStyle}}">›</button>
+      </div>
+      <span style="width: 72px; text-align: right; font-size: 11px; color: #9A9AA6">{{yearRange}}</span>
+    </header>
+  </sc-if>
+  <sc-if value="{{isOtherHeader}}" hint-placeholder-val="{{ false }}">
+    <header style="padding: 44px 16px 16px; display: flex; flex-direction: column; gap: 4px; background: #1A1A1E; border-bottom: 1px solid #2A2A30">
+      <button type="button" onClick="{{goHome}}" style="align-self: flex-start; min-height: 44px; padding: 0 4px; border: none; background: transparent; color: #FF7A50; font-size: 15px; font-weight: 600; cursor: pointer">‹ Home</button>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">{{screenTitle}}</h1>
+    </header>
+  </sc-if>
+  <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ false }}">
+    <header style="{{heroStyle}}">
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 14, 16, 0.15) 0%, rgba(14, 14, 16, 0) 35%, rgba(14, 14, 16, 0.75) 78%, #0E0E10 100%)"></div>
+      <div style="position: relative; display: flex; justify-content: space-between; align-items: center">
+        <button type="button" onClick="{{closeRoutine}}" style="min-height: 44px; padding: 0 14px; border: none; border-radius: 22px; background: rgba(14, 14, 16, 0.55); color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">‹ Home</button>
+      </div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #E4E4EC">{{pictureLabel}}</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 700; color: #FFFFFF">{{screenTitle}}</h1>
+      </div>
+    </header>
+  </sc-if>
+
+  <main style="position: relative; flex-grow: 1; margin-top: {{mainOffset}}; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; overflow-x: hidden; overflow-y: {{mainOverflow}}">
+
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div style="padding: 14px 16px; border-radius: 18px; background: #1A1A1E; border: 2px solid #2A2A30; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 7px">
+        <span style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 14px; font-weight: 700">Character stats</span>
+          <span style="font-size: 11px; color: #9A9AA6">0–100 · last 30 days · sample</span>
+        </span>
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr) 30px; align-items: center; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; color: #C9C9D1">{{c.name}}</span>
+            <div class="{{c.cls}}" style="height: 12px; border-radius: 6px; background: #2A2A30; overflow: hidden; display: flex">
+              <div style="{{c.bar}}"></div>
+            </div>
+            <span style="{{c.scoreStyle}}">{{c.score}}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 11px; font-weight: 600; color: #B9AEFF">Weakest stat flashes: {{weakest}}</span>
+        </div>
+        <div style="height: 1px; background: #2A2A30"></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 14px; font-weight: 700">Last 30 days</span>
+          <span style="font-size: 11px; color: #9A9AA6"><span style="color: {{accent}}">■</span> done <span style="color: {{accent2}}">■</span> skipped · 7-day avg · sample</span>
+        </span>
+        <div style="display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="30">
+            <button type="button" onClick="{{d.pick}}" aria-label="{{d.aria}}" aria-pressed="{{d.sel}}" style="{{d.cell}}">
+              <span style="height: 24px; width: 100%; display: flex; align-items: flex-end"><span style="{{d.up}}"></span></span>
+              <span style="height: 1px; width: 100%; background: #3A3A42"></span>
+              <span style="height: 14px; width: 100%; display: flex; align-items: flex-start"><span style="{{d.down}}"></span></span>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-size: 12px; color: #C9C9D1">{{dayReadout}}</span>
+        </div>
+        <div style="height: 1px; background: #2A2A30"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; min-height: 32px">
+          <span style="font-size: 14px; font-weight: 700">Streak</span>
+          <span style="font-size: 12px; color: #9A9AA6">Always visible · format TBD</span>
+        </div>
+      </div>
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Today's routines · tap to open</span>
+      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{routines}}" as="r" hint-placeholder-count="3">
+        <button type="button" onClick="{{r.open}}" style="{{r.style}}">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%">
+            <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.1">{{r.label}}</span>
+            <span style="font-size: 14px; font-weight: 600; line-height: 1.1; white-space: nowrap">{{r.badge}}</span>
+          </span>
+          <span style="display: flex; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; background: {{r.track}}"><span style="{{r.bar}}"></span></span>
+        </button>
+      </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{inRoutine}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 16px; background: #1A1A1E; border: 2px solid #2A2A30">
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 600; color: #9A9AA6">Master timer · {{taskCount}} tasks · tap a task to focus</span>
+            <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">{{routineClock}}</span>
+          </span>
+          <button type="button" onClick="{{toggleRoutineTimer}}" style="min-height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: {{accent}}; color: #0E0E10; font-size: 15px; font-weight: 600; cursor: pointer">{{routineTimerLabel}}</button>
+        </div>
+      </sc-if>
+      <sc-for list="{{tasks}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-radius: 14px; background: #1A1A1E; border: 1px solid #2A2A30">
+          <button type="button" onClick="{{t.check}}" aria-label="{{t.checkLabel}}" aria-pressed="{{t.done}}" style="{{t.boxStyle}}">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+          </button>
+          <button type="button" onClick="{{t.tap}}" style="{{t.nameStyle}}">{{t.name}}</button>
+          <span style="font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; background: #2A2A30; color: #C4BBFF; white-space: nowrap">{{t.cat}}</span>
+        </div>
+      </sc-for>
+      <button type="button" onClick="{{completeRoutine}}" style="{{completeStyle}}">{{completeLabel}}</button>
+    </sc-if>
+
+    <sc-if value="{{isYear}}" hint-placeholder-val="{{ false }}">
+      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px">
+        <sc-for list="{{yearMonths}}" as="ym" hint-placeholder-count="12">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: #1A1A1E; border: 2px solid #2A2A30">
+            <span style="width: 30px; flex-shrink: 0; font-size: 13px; font-weight: 700">{{ym.name}}</span>
+            <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px">
+              <sc-for list="{{ym.days}}" as="yd" hint-placeholder-count="32">
+                <span style="{{yd.style}}"></span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 4px 0 12px">
+        <sc-for list="{{levelLegend}}" as="lg" hint-placeholder-count="6">
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #C9C9D1"><span style="{{lg.style}}"></span>{{lg.name}}</span>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+      <label for="settings-name" style="font-size: 13px; font-weight: 600; color: #9A9AA6">Profile · Name</label>
+      <input id="settings-name" type="text" value="{{userName}}" onChange="{{editName}}" style="min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 2px solid #2A2A30; background: #1A1A1E; color: #F4F4F6; font-size: 16px; font-weight: 600">
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Pictures</span>
+      <sc-for list="{{picRows}}" as="pr" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: #1A1A1E; border: 2px solid #2A2A30">
+          <span style="{{pr.thumb}}"></span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 14px; font-weight: 600">{{pr.label}}</span>
+            <span style="font-size: 11px; color: #9A9AA6">{{pr.sub}}</span>
+          </span>
+          <button type="button" onClick="{{pr.change}}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid #2A2A30; background: transparent; color: #F4F4F6; font-size: 13px; font-weight: 600; cursor: pointer">{{pr.changeLabel}}</button>
+          <sc-if value="{{pr.has}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{pr.remove}}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: none; background: transparent; color: #FF7A50; font-size: 13px; font-weight: 600; cursor: pointer">Remove</button>
+          </sc-if>
+        </div>
+      </sc-for>
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Theme</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{themes}}" as="th" hint-placeholder-count="12">
+          <button type="button" onClick="{{th.pick}}" aria-pressed="{{th.sel}}" style="{{th.style}}">
+            <span style="display: flex; gap: 4px"><span style="{{th.dot1}}"></span><span style="{{th.dot2}}"></span></span>
+            <span style="font-size: 13px; font-weight: 600">{{th.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Settings · Routine state colours</span>
+      <span style="font-size: 12px; color: #9A9AA6">Not started: no glow</span>
+      <sc-for list="{{colorRows}}" as="row" hint-placeholder-count="3">
+        <div style="padding: 12px 14px; border-radius: 16px; background: #1A1A1E; border: 2px solid #2A2A30; display: flex; flex-direction: column; gap: 10px">
+          <div style="{{row.preview}}">
+            <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; font-weight: 700">{{row.label}}</span>
+            <span style="font-size: 12px; font-weight: 600">{{row.sample}}</span>
+          </div>
+          <div role="group" aria-label="{{row.groupLabel}}" style="display: flex; gap: 10px">
+            <sc-for list="{{row.swatches}}" as="sw" hint-placeholder-count="5">
+              <button type="button" onClick="{{sw.pick}}" aria-label="{{sw.label}}" aria-pressed="{{sw.sel}}" style="{{sw.style}}"></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Settings · Avatar images (one per state)</span>
+      <div style="padding: 12px 14px; border-radius: 16px; background: #1A1A1E; border: 2px solid #2A2A30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{avatarSlots}}" as="av" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <button type="button" onClick="{{av.upload}}" aria-label="{{av.aria}}" style="{{av.style}}"><svg width="100%" height="100%" viewBox="0 0 60 60" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="25" r="2.5" fill="#FFFFFF"></circle><circle cx="38" cy="25" r="2.5" fill="#FFFFFF"></circle><path d="{{av.mouth}}"></path></svg></button>
+            <span style="font-size: 11px; color: #C9C9D1; text-align: center">{{av.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 11px; color: #9A9AA6">Tap an avatar to upload your own image (placeholder cycles)</span>
+      <span style="font-size: 13px; font-weight: 600; color: #9A9AA6">Settings · Accent colours</span>
+      <sc-for list="{{accentRows}}" as="row" hint-placeholder-count="2">
+        <div style="padding: 10px 14px; border-radius: 16px; background: #1A1A1E; border: 2px solid #2A2A30; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600">{{row.label}}</span>
+          <div role="group" aria-label="{{row.groupLabel}}" style="display: flex; gap: 8px">
+            <sc-for list="{{row.swatches}}" as="sw" hint-placeholder-count="5">
+              <button type="button" onClick="{{sw.pick}}" aria-label="{{sw.label}}" aria-pressed="{{sw.sel}}" style="{{sw.style}}"></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{isOtherTab}}" hint-placeholder-val="{{ false }}">
+      <div style="border: 2px dashed #3A3A42; border-radius: 16px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; background: #1A1A1E">
+        <span style="font-size: 13px; font-weight: 600; color: #FF7A50">Placeholder screen</span>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C9C9D1">{{screenNote}}</p>
+      </div>
+      <sc-for list="{{slots}}" as="slot" hint-placeholder-count="3">
+        <div style="height: 88px; border-radius: 14px; background: #232328; display: flex; align-items: center; justify-content: center">
+          <span style="font-size: 13px; color: #9A9AA6">{{slot.label}}</span>
+        </div>
+      </sc-for>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+    <footer style="padding: 8px 16px 16px; display: flex; background: #0E0E10">
+      <button type="button" onClick="{{openYear}}" aria-label="{{monthAria}}" style="flex-grow: 1; min-width: 0; padding: 10px 12px; border-radius: 16px; border: 2px solid #2A2A30; background: #1A1A1E; color: #F4F4F6; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: left">
+        <span style="display: flex; justify-content: space-between; align-items: baseline; width: 100%">
+          <span style="font-size: 14px; font-weight: 700">{{monthName}}</span>
+          <span style="font-size: 10px; color: #9A9AA6">End-of-day level · tap for year</span>
+        </span>
+        <span style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; width: 100%">
+          <sc-for list="{{monthDays}}" as="md" hint-placeholder-count="31">
+            <span style="{{md.style}}"></span>
+          </sc-for>
+        </span>
+      </button>
+    </footer>
+  </sc-if>
+
+  <sc-if value="{{focusOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 32px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px)">
+      <div role="dialog" aria-label="Focus timer" style="width: 100%; box-sizing: border-box; padding: 28px 24px; border-radius: 24px; background: #1A1A1E; display: flex; flex-direction: column; align-items: center; gap: 14px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9A9AA6">Focus timer</span>
+        <span style="font-size: 18px; font-weight: 600">{{focusName}}</span>
+        <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 64px; font-weight: 700; color: {{accent}}">{{focusClock}}</span>
+        <span style="font-size: 12px; color: #9A9AA6">Optional task timer · length to be agreed (5 min shown)</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%">
+          <button type="button" onClick="{{toggleFocusTimer}}" style="min-height: 48px; border: 2px solid {{accent}}; border-radius: 14px; background: #1A1A1E; color: {{accent}}; font-size: 15px; font-weight: 600; cursor: pointer">{{focusTimerLabel}}</button>
+          <button type="button" onClick="{{finishFocus}}" style="min-height: 48px; border: none; border-radius: 14px; background: {{accent}}; color: #0E0E10; font-size: 15px; font-weight: 600; cursor: pointer">Done</button>
+        </div>
+        <button type="button" onClick="{{closeFocus}}" style="min-height: 44px; border: none; background: transparent; color: #9A9AA6; font-size: 14px; font-weight: 600; cursor: pointer">Close</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF4F1F","options":["#FF4F1F","#8E7CF8","#F5B83D"]},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'home', done: {}, open: null, checked: {}, mode: 'routine', focus: null,
+      routineLeft: 1800, routineRunning: false, focusLeft: 300, focusRunning: false, timedOut: {},
+      stateColors: { progress: '#8E7CF8', full: '#FF4F1F', timeout: '#6B6B75' }, accent: null, accent2: null, pics: { morning: 0, day: 0, night: 0 }, homePic: 0, extra: 0, removedPics: {}, userName: 'Akhyar', avImgs: { none: 0, progress: 0, full: 0, timeout: 0 } };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state, next = {};
+      if (s.routineRunning && s.routineLeft > 0) next.routineLeft = s.routineLeft - 1;
+      if (s.routineRunning && s.routineLeft === 1 && s.open) { next.timedOut = { ...s.timedOut, [s.open]: true }; next.routineRunning = false; }
+      if (s.focusRunning && s.focusLeft > 0) next.focusLeft = s.focusLeft - 1;
+      if (Object.keys(next).length) this.setState(next);
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  rgba(hex, a) { const v = parseInt(hex.slice(1), 16); return 'rgba(' + (v >> 16) + ', ' + ((v >> 8) & 255) + ', ' + (v & 255) + ', ' + a + ')'; }
+  glow(kind, col, pct) {
+    if (kind === 'full') return 'background: linear-gradient(0deg, ' + this.rgba(col, 0.75) + ' 0%, ' + this.rgba(col, 0.25) + ' 55%, #1A1A1E 100%); color: #FFFFFF; border: 2px solid ' + col + '; box-shadow: 0 10px 28px ' + this.rgba(col, 0.4) + ';';
+    if (kind === 'progress') return 'background: linear-gradient(0deg, ' + this.rgba(col, 0.55) + ' 0%, ' + this.rgba(col, 0.12) + ' ' + pct + '%, #1A1A1E ' + Math.min(100, pct + 15) + '%); color: #F4F4F6; border: 2px solid ' + this.rgba(col, 0.6) + ';';
+    if (kind === 'timeout') return 'background: linear-gradient(0deg, ' + this.rgba(col, 0.45) + ' 0%, #1A1A1E 70%); color: #9A9AA6; border: 2px solid ' + this.rgba(col, 0.6) + ';';
+    return 'background: #1A1A1E; color: #F4F4F6; border: 2px solid #2A2A30;';
+  }
+  clock(n) { const m = Math.floor(n / 60), s = n % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  renderVals() {
+    const accent = this.state.accent || this.props.accent || '#FF4F1F';
+    const a2 = this.state.accent2 || '#8E7CF8';
+    const s = this.state;
+    const defs = [
+      { id: 'home', label: 'Home', note: 'One screen, no scrolling. Progress and streaks always visible.' },
+      { id: 'quests', label: 'Quests', note: 'Placeholder. Waiting on agreed items from the features thread.' },
+      { id: 'rewards', label: 'Rewards', note: 'Placeholder for reward or progress mechanics, once agreed.' },
+      { id: 'profile', label: 'Settings', note: '' },
+      { id: 'year', label: '2026', note: '' }
+    ];
+    const rdefs = [{ id: 'morning', label: 'Morning' }, { id: 'day', label: 'Day' }, { id: 'night', label: 'Night' }];
+    const cur = defs.find((d) => d.id === s.tab) || defs[0];
+    const openR = rdefs.find((r) => r.id === s.open);
+    const inRoutine = cur.id === 'home' && !!openR;
+    const picSets = {
+      morning: [['sunrise', 'linear-gradient(165deg, #FCD34D 0%, #F97316 40%, #9A3412 75%, #431407 100%)'], ['misty hills', 'linear-gradient(170deg, #CBD5E1 0%, #94A3B8 35%, #475569 70%, #1E293B 100%)'], ['coffee', 'linear-gradient(160deg, #D6A77A 0%, #92400E 45%, #451A03 100%)']],
+      day: [['clear sky', 'linear-gradient(170deg, #7DD3FC 0%, #0EA5E9 40%, #075985 75%, #0C2A3F 100%)'], ['forest', 'linear-gradient(165deg, #86EFAC 0%, #16A34A 40%, #14532D 80%, #052E16 100%)'], ['city', 'linear-gradient(170deg, #A5B4FC 0%, #6366F1 35%, #312E81 75%, #1E1B4B 100%)']],
+      night: [['night sky', 'linear-gradient(170deg, #4338CA 0%, #312E81 35%, #1E1B4B 70%, #0B0B1A 100%)'], ['city lights', 'linear-gradient(165deg, #F472B6 0%, #7C3AED 40%, #2E1065 80%, #0B0B1A 100%)'], ['candle', 'linear-gradient(170deg, #FDBA74 0%, #C2410C 30%, #431407 70%, #0E0E10 100%)']]
+    };
+    const picPair = openR ? (picSets[openR.id] || picSets.day)[(s.pics[openR.id] || 0) % 3] : null;
+    const homePics = [['mountains', 'linear-gradient(170deg, #FDBA74 0%, #FB7185 30%, #6D28D9 65%, #1E1B4B 100%)'], ['ocean', 'linear-gradient(170deg, #67E8F9 0%, #0891B2 40%, #164E63 75%, #0E0E10 100%)'], ['desert', 'linear-gradient(170deg, #FDE68A 0%, #F59E0B 35%, #92400E 70%, #1C0F05 100%)']];
+    const avatars = ['linear-gradient(135deg, #FF4F1F, #8E7CF8)', 'linear-gradient(135deg, #2DD4BF, #0F766E)', 'linear-gradient(135deg, #F5B83D, #B45309)'];
+    const pic = picPair && !s.removedPics[openR.id] ? { name: picPair[0], bg: picPair[1] } : picPair ? { name: 'none', bg: '#1A1A1E' } : { name: '', bg: '#1A1A1E' };
+    const tabBase = 'min-height: 52px; border: none; background: transparent; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; ';
+    const rbase = 'flex: 1 1 0; min-height: 64px; width: 100%; box-sizing: border-box; margin: 0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 12px; text-align: left; font: inherit; cursor: pointer; ';
+    const kinds = [];
+    const routines = rdefs.map((r) => {
+      const c = s.checked[r.id] || {};
+      const n = [0, 1, 2, 3, 4].filter((i) => c[i]).length;
+      const full = n === 5;
+      const sc = s.stateColors;
+      const kind = full ? 'full' : s.timedOut[r.id] ? 'timeout' : n > 0 ? 'progress' : 'none';
+      kinds.push(kind);
+      const barCol = full ? '#FFFFFF' : kind === 'timeout' ? '#9A9AA6' : kind === 'progress' ? sc.progress : accent;
+      return {
+      label: r.label,
+      track: full ? 'rgba(14,14,16,0.35)' : '#2A2A30',
+      bar: 'height: 100%; width: ' + (n * 20) + '%; background: ' + barCol + ';',
+      sub: s.done[r.id] ? 'Completed. Reward visual to be designed' : 'Timed checklist · steps not defined yet',
+      badge: full ? 'All 5 done' : kind === 'timeout' ? 'Time ran out · ' + n + ' of 5' : n + ' of 5 done',
+      open: () => this.setState({ open: r.id, focus: null, routineLeft: 1800, routineRunning: false }),
+      style: rbase + this.glow(kind, kind === 'full' ? sc.full : kind === 'timeout' ? sc.timeout : sc.progress, 20 + n * 15)
+      };
+    });
+    const dayState = kinds.every((k) => k === 'full') ? 'full' : kinds.includes('timeout') ? 'timeout' : kinds.some((k) => k !== 'none') ? 'progress' : 'none';
+    const totalDone = rdefs.reduce((a, r) => a + [0, 1, 2, 3, 4].filter((i) => (s.checked[r.id] || {})[i]).length, 0);
+    const powerMax = rdefs.length * 5;
+    const power = totalDone / powerMax;
+    const avSize = Math.round(84 + power * 36);
+    const powerTier = dayState === 'timeout' ? 'DRAINED' : totalDone === 0 ? 'WEAK' : power < 0.34 ? 'WARMING UP' : power < 0.67 ? 'GETTING STRONGER' : power < 1 ? 'STRONG' : 'STRONGEST';
+    const tierNames = ['Drained', 'Weak', 'Warming up', 'Getting stronger', 'Strong', 'Strongest'];
+    const pc = s.stateColors.progress;
+    const tierCols = [this.rgba(s.stateColors.timeout, 0.55), '#2E2E35', this.rgba(pc, 0.35), this.rgba(pc, 0.65), pc, s.stateColors.full];
+    const todayTier = powerTier === 'DRAINED' ? 0 : powerTier === 'WEAK' ? 1 : powerTier === 'WARMING UP' ? 2 : powerTier === 'GETTING STRONGER' ? 3 : powerTier === 'STRONG' ? 4 : 5;
+    const sampleTier = (m, d) => { const h = (m * 37 + d * 17 + (m * d) % 7) % 13; return h === 0 ? 0 : h < 3 ? 1 : h < 5 ? 2 : h < 8 ? 3 : h < 11 ? 4 : 5; };
+    const vy = s.viewYear || 2026;
+    const navBtn = 'width: 44px; height: 44px; border-radius: 22px; border: 2px solid #2A2A30; background: #1A1A1E; color: #F4F4F6; font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; ';
+    const stateInfo = { none: ['Weak (not started)', 'M22 40 L38 40'], progress: ['In progress', 'M22 39 Q30 44 38 39'], full: ['Strongest (all done)', 'M19 36 Q30 50 41 36'], timeout: ['Time ran out', 'M22 43 Q30 36 38 43'] };
+    const avPics = [['linear-gradient(135deg, #3A3A42, #1A1A1E)', 'linear-gradient(135deg, #64748B, #1E293B)', 'linear-gradient(135deg, #A1A1AA, #3F3F46)'],
+      ['linear-gradient(135deg, #8E7CF8, #3B2F8F)', 'linear-gradient(135deg, #2DD4BF, #115E59)', 'linear-gradient(135deg, #60A5FA, #1E3A8A)'],
+      ['linear-gradient(135deg, #FF4F1F, #F5B83D)', 'linear-gradient(135deg, #F472B6, #BE185D)', 'linear-gradient(135deg, #FDE047, #CA8A04)'],
+      ['linear-gradient(135deg, #6B6B75, #27272A)', 'linear-gradient(135deg, #78716C, #292524)', 'linear-gradient(135deg, #52525B, #18181B)']];
+    const stateKeys = ['none', 'progress', 'full', 'timeout'];
+    const ringCol = (k) => (k === 'none' ? '#3A3A42' : s.stateColors[k]);
+    const avBg = (k) => avPics[stateKeys.indexOf(k)][s.avImgs[k]];
+    const ck = (openR && s.checked[openR.id]) || {};
+    const setCk = (i, v) => this.setState({ checked: { ...s.checked, [openR.id]: { ...ck, [i]: v } } });
+    
+    const tasks = [0, 1, 2, 3, 4].map((i) => ({
+      name: 'Task ' + (i + 1) + ' (TBD)',
+      done: !!ck[i],
+      checkLabel: 'Mark task ' + (i + 1) + ' done',
+      cat: ['Work', 'Social', 'Family', 'Personal discipline', 'Work'][i],
+      check: () => setCk(i, !ck[i]),
+      tap: () => this.setState({ focus: i, focusLeft: 300, focusRunning: false }),
+      boxStyle: 'width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; ' + (ck[i] ? 'background: ' + accent + '; border: 2px solid ' + accent + ';' : 'background: #1A1A1E; border: 2px solid #3A3A42;'),
+      nameStyle: 'flex-grow: 1; min-height: 44px; border: none; background: transparent; text-align: left; font-size: 15px; font-weight: 500; cursor: pointer; ' + (ck[i] ? 'color: #9A9AA6; text-decoration: line-through;' : 'color: #F4F4F6;')
+    }));
+    const allDone = tasks.every((t) => t.done);
+    const catData = [['Social', 40, 'Social'], ['Personal discipline', 70, 'Discipline'], ['Work', 85, 'Work'], ['Family', 30, 'Family']];
+    const raw = Array.from({ length: 36 }, (_, i) => ({ done: 2 + ((i * 7) % 5), skip: (i * 3) % 4 }));
+    const dayData = raw.slice(6).map((d, i) => {
+      const win = raw.slice(i, i + 7);
+      return { done: d.done, skip: d.skip, avgDone: win.reduce((a, x) => a + x.done, 0) / 7, avgSkip: win.reduce((a, x) => a + x.skip, 0) / 7 };
+    });
+    const selDay = s.selDay ?? null;
+    const minScore = Math.min(...catData.map((c) => c[1]));
+    return {
+      accent,
+      isHome: cur.id === 'home' && !inRoutine,
+      mainOffset: inRoutine ? '-56px' : cur.id === 'home' ? '-22px' : '0px',
+      isOtherHeader: cur.id !== 'home' && cur.id !== 'year',
+      openSettings: () => this.setState({ tab: 'profile', open: null, focus: null, routineRunning: false }),
+      goHome: () => this.setState({ tab: 'home' }),
+      homeHeroStyle: 'position: relative; height: 206px; box-sizing: border-box; padding: 76px 16px 26px; display: flex; flex-direction: column; justify-content: space-between; background: ' + (s.removedPics.home ? '#1A1A1E' : homePics[s.homePic][1]) + ';',
+      mainOverflow: cur.id === 'profile' ? 'auto' : 'hidden',
+      picRows: [['home', 'Dashboard header'], ['morning', 'Morning header'], ['day', 'Day header'], ['night', 'Night header']].map((row) => {
+        const k = row[0], has = !s.removedPics[k];
+        const set = k === 'home' ? homePics : picSets[k];
+        const idx = k === 'home' ? s.homePic : (s.pics[k] || 0);
+        return {
+          label: row[1], has, sub: has ? set[idx][0] + ' (placeholder)' : 'No picture',
+          changeLabel: has ? 'Change' : 'Add',
+          thumb: 'width: 56px; height: 40px; flex-shrink: 0; border-radius: 8px; border: 1px solid #2A2A30; background: ' + (has ? set[idx][1] : '#232328') + ';',
+          change: () => (k === 'home'
+            ? this.setState({ homePic: has ? (s.homePic + 1) % homePics.length : s.homePic, removedPics: { ...s.removedPics, home: false } })
+            : this.setState({ pics: { ...s.pics, [k]: has ? ((s.pics[k] || 0) + 1) % 3 : (s.pics[k] || 0) }, removedPics: { ...s.removedPics, [k]: false } })),
+          remove: () => this.setState({ removedPics: { ...s.removedPics, [k]: true } })
+        };
+      }),
+      themes: [['Ember', '#FF4F1F', '#8E7CF8'], ['Ocean', '#2DD4BF', '#60A5FA'], ['Gold', '#F5B83D', '#F472B6'], ['Toxic', '#A3E635', '#22D3EE'], ['Crimson', '#EF4444', '#F59E0B'], ['Neon', '#E879F9', '#22D3EE'], ['Frost', '#7DD3FC', '#E2E8F0'], ['Forest', '#4ADE80', '#FACC15'], ['Sunset', '#FB7185', '#FDBA74'], ['Royal', '#818CF8', '#FBBF24'], ['Lava', '#F97316', '#DC2626'], ['Mint', '#6EE7B7', '#C4B5FD']].map((t) => {
+        const sel = accent === t[1] && a2 === t[2];
+        return {
+          name: t[0], sel,
+          pick: () => this.setState({ accent: t[1], accent2: t[2], stateColors: { ...s.stateColors, full: t[1], progress: t[2] } }),
+          dot1: 'width: 14px; height: 14px; border-radius: 7px; background: ' + t[1] + ';',
+          dot2: 'width: 14px; height: 14px; border-radius: 7px; background: ' + t[2] + ';',
+          style: 'min-height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: #F4F4F6; background: #1A1A1E; border: 2px solid ' + (sel ? t[1] : '#2A2A30') + ';'
+        };
+      }),
+      avatarStyle: 'width: 108px; height: 108px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; padding: 11px; border: 4px solid ' + ringCol(dayState) + '; box-shadow: 0 0 ' + Math.round(8 + power * 30) + 'px ' + this.rgba(ringCol(dayState), 0.35 + power * 0.5) + '; background: ' + avBg(dayState) + '; opacity: ' + (dayState === 'timeout' ? 0.7 : 1) + '; transform: scale(' + (0.78 + power * 0.22).toFixed(3) + '); transition: transform 0.3s ease;',
+      powerDone: totalDone,
+      powerTier: powerTier,
+      powerColor: ringCol(dayState) === '#3A3A42' ? '#C9C9D1' : ringCol(dayState),
+      powerMax, powerCols: 'repeat(' + powerMax + ', minmax(0, 1fr))',
+      powerSegs: Array.from({ length: powerMax }, (_, i) => ({ style: 'height: 8px; border-radius: 2px; background: ' + (i < totalDone ? ringCol(dayState === 'none' ? 'progress' : dayState) : 'rgba(255, 255, 255, 0.18)') + ';' })),
+      avatarMouth: stateInfo[dayState][1],
+      avatarAria: 'Avatar: ' + stateInfo[dayState][0],
+      avatarSlots: stateKeys.map((k) => ({
+        label: stateInfo[k][0], mouth: stateInfo[k][1], aria: 'Upload avatar image for ' + stateInfo[k][0],
+        upload: () => this.setState({ avImgs: { ...s.avImgs, [k]: (s.avImgs[k] + 1) % 3 } }),
+        style: 'width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; padding: 5px; cursor: pointer; border: 3px solid ' + ringCol(k) + '; background: ' + avBg(k) + ';'
+      })),
+      userName: s.userName,
+      editName: (e) => this.setState({ userName: e.target.value }),
+      heroStyle: 'position: relative; height: 230px; box-sizing: border-box; padding: 40px 16px 72px; display: flex; flex-direction: column; justify-content: space-between; background: ' + (inRoutine ? pic.bg : '#1A1A1E') + ';',
+      pictureLabel: inRoutine ? (pic.name === 'none' ? 'No picture · add one in Settings' : 'Your picture: ' + pic.name + ' (placeholder)') : '',
+      isOtherTab: false,
+      isProfile: cur.id === 'profile',
+      isYear: cur.id === 'year',
+      openYear: () => this.setState({ tab: 'year', viewYear: 2026, open: null, focus: null, routineRunning: false }),
+      viewYear: vy,
+      yearRange: '2016–2036',
+      atMinYear: vy <= 2016, atMaxYear: vy >= 2036,
+      prevYear: () => this.setState({ viewYear: Math.max(2016, vy - 1) }),
+      nextYear: () => this.setState({ viewYear: Math.min(2036, vy + 1) }),
+      prevStyle: navBtn + (vy <= 2016 ? 'opacity: 0.3; cursor: default;' : ''),
+      nextStyle: navBtn + (vy >= 2036 ? 'opacity: 0.3; cursor: default;' : ''),
+      monthName: 'December',
+      monthAria: 'December: end-of-day levels. Open year view',
+      monthDays: Array.from({ length: 31 }, (_, i) => {
+        const d = i + 1;
+        const t = d < 7 ? sampleTier(11, d) : d === 7 ? todayTier : -1;
+        return { style: 'aspect-ratio: 1; border-radius: 4px; ' + (t < 0 ? 'border: 1px solid #2A2A30;' : 'background: ' + tierCols[t] + ';') + (d === 7 ? ' outline: 2px solid #FFFFFF; outline-offset: 1px;' : '') };
+      }),
+      yearMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((name, m) => {
+        const len = new Date(vy, m + 1, 0).getDate();
+        const cells = [];
+        for (let d = 1; d <= len; d++) {
+          const past = vy < 2026 || (vy === 2026 && (m < 11 || d < 7));
+          const t = past ? sampleTier(m + vy * 3, d) : vy === 2026 && m === 11 && d === 7 ? todayTier : -1;
+          cells.push({ style: 'aspect-ratio: 1; border-radius: 3px; ' + (t < 0 ? 'border: 1px solid #2A2A30;' : 'background: ' + tierCols[t] + ';') + (vy === 2026 && m === 11 && d === 7 ? ' outline: 2px solid #FFFFFF; outline-offset: 1px;' : '') });
+        }
+        while (cells.length < 32) cells.push({ style: 'aspect-ratio: 1;' });
+        return { name, days: cells };
+      }),
+      levelLegend: tierNames.map((n, i) => ({ name: n, style: 'width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; background: ' + tierCols[i] + ';' })),
+      accentRows: [['accent', 'Main accent', accent], ['accent2', 'Second accent', a2]].map((row) => ({
+        label: row[1], groupLabel: row[1] + ' colour',
+        swatches: [['Orange', '#FF4F1F'], ['Purple', '#8E7CF8'], ['Teal', '#2DD4BF'], ['Gold', '#F5B83D'], ['Pink', '#F472B6']].map((c) => ({
+          label: c[0], sel: row[2] === c[1],
+          pick: () => this.setState({ [row[0]]: c[1] }),
+          style: 'width: 36px; height: 36px; border-radius: 18px; cursor: pointer; background: ' + c[1] + '; border: ' + (row[2] === c[1] ? '3px solid #FFFFFF' : '3px solid transparent') + ';'
+        }))
+      })),
+      accent2: a2,
+      colorRows: [['progress', 'In progress', '3 of 5 done', 65], ['full', 'Fully done', 'All 5 done', 100], ['timeout', 'Time ran out', 'Time ran out · 2 of 5', 0]].map((row) => ({
+        label: row[1], sample: row[2], groupLabel: row[1] + ' colour',
+        preview: 'min-height: 48px; border-radius: 12px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; ' + this.glow(row[0], s.stateColors[row[0]], row[3]),
+        swatches: [['Orange', '#FF4F1F'], ['Purple', '#8E7CF8'], ['Teal', '#2DD4BF'], ['Gold', '#F5B83D'], ['Grey', '#6B6B75']].map((c) => ({
+          label: c[0], sel: s.stateColors[row[0]] === c[1],
+          pick: () => this.setState({ stateColors: { ...s.stateColors, [row[0]]: c[1] } }),
+          style: 'width: 36px; height: 36px; border-radius: 18px; cursor: pointer; background: ' + c[1] + '; border: ' + (s.stateColors[row[0]] === c[1] ? '3px solid #FFFFFF' : '3px solid transparent') + ';'
+        }))
+      })),
+      inRoutine, notInRoutine: !inRoutine,
+      screenTitle: inRoutine ? openR.label + ' routine' : cur.label,
+      noteLabel: cur.id === 'home' ? 'Agreed so far' : 'Placeholder screen',
+      screenNote: cur.note,
+      routines,
+      closeRoutine: () => this.setState({ open: null, routineRunning: false, focus: null }),
+      taskCount: tasks.length,
+      routineClock: this.clock(s.routineLeft),
+      routineTimerLabel: s.routineRunning ? 'Pause' : 'Start',
+      toggleRoutineTimer: () => this.setState({ routineRunning: !s.routineRunning }),
+      tasks,
+      cats: catData.map((c) => ({ name: c[0], score: c[1], cls: c[1] === minScore ? 'weak' : '',
+        bar: 'height: 100%; width: ' + c[1] + '%; background: linear-gradient(90deg, rgba(42, 42, 48, 0.2), ' + (c[1] === minScore ? a2 : accent) + ');',
+        scoreStyle: 'font-size: 13px; font-weight: 700; text-align: right; color: ' + (c[1] === minScore ? '#B9AEFF' : '#F4F4F6') + ';' })),
+      graph: catData.map((c) => ({ short: c[2],
+        up: 'width: 18px; height: ' + Math.round(c[1] * 0.34) + 'px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, ' + accent + ', ' + this.rgba(accent, 0.35) + ');',
+        down: 'width: 18px; height: ' + Math.round((100 - c[1]) * 0.22) + 'px; border-radius: 0 0 4px 4px; background: linear-gradient(0deg, ' + this.rgba(a2, 0.35) + ', ' + a2 + ');' })),
+      days: dayData.map((d, i) => ({
+        sel: i === selDay,
+        aria: 'Day ' + (i + 1) + ': ' + d.done + ' done, ' + d.skip + ' skipped',
+        pick: () => this.setState({ selDay: i }),
+        cell: 'padding: 0; border: none; border-radius: 3px; display: flex; flex-direction: column; align-items: stretch; cursor: pointer; background: ' + (i === selDay ? '' + this.rgba(accent, 0.18) + '' : 'transparent') + ';',
+        up: 'width: 100%; height: ' + Math.round(d.avgDone / 6 * 24) + 'px; border-radius: 2px 2px 0 0; background: ' + (i === selDay ? accent : 'linear-gradient(180deg, ' + this.rgba(accent, 0.9) + ', ' + this.rgba(accent, 0.3) + ')') + ';',
+        down: 'width: 100%; height: ' + Math.round(d.avgSkip / 6 * 14) + 'px; border-radius: 0 0 2px 2px; background: ' + (i === selDay ? a2 : 'linear-gradient(0deg, ' + this.rgba(a2, 0.3) + ', ' + this.rgba(a2, 0.9) + ')') + ';'
+      })),
+      dayReadout: selDay === null ? 'Tap a bar for that day\'s exact numbers' : 'Day ' + (selDay + 1) + ' of 30: ' + dayData[selDay].done + ' done, ' + dayData[selDay].skip + ' skipped',
+      weakest: catData.find((c) => c[1] === minScore)[0],
+      completeLabel: allDone ? 'Complete routine' : 'Check off all tasks to complete',
+      completeStyle: 'min-height: 52px; border: none; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; ' + (allDone ? 'background: ' + accent + '; color: #0E0E10;' : 'background: #232328; color: #9A9AA6;'),
+      completeRoutine: () => { if (allDone) this.setState({ done: { ...s.done, [openR.id]: true }, open: null, routineRunning: false }); },
+      focusOpen: inRoutine && s.focus !== null,
+      focusName: s.focus !== null ? 'Task ' + (s.focus + 1) + ' (TBD)' : '',
+      focusClock: this.clock(s.focusLeft),
+      focusTimerLabel: s.focusRunning ? 'Pause' : 'Start',
+      toggleFocusTimer: () => this.setState({ focusRunning: !s.focusRunning }),
+      finishFocus: () => { setCk(s.focus, true); this.setState({ focus: null, focusRunning: false }); },
+      closeFocus: () => this.setState({ focus: null, focusRunning: false }),
+      slots: [{ label: 'Content block (TBD)' }, { label: 'Content block (TBD)' }, { label: 'Content block (TBD)' }],
+      tabs: defs.map((d) => ({
+        label: d.label,
+        pick: () => this.setState({ tab: d.id, open: null, focus: null, routineRunning: false }),
+        style: tabBase + (d.id === cur.id ? 'color: ' + accent + '; box-shadow: inset 0 -2px 0 ' + accent + '; border-radius: 0;' : 'color: #9A9AA6;')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
