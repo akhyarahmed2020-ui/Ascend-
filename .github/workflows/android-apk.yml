@@ -3,8 +3,8 @@ name: Build Android APK
 # Builds an installable APK of the app.
 # - On every push to main (or a manual run): published as a GitHub Release,
 #   so the latest one is always at /releases/latest.
-# - On every pull request: published as a "preview" pre-release for that PR (replaced on
-#   each new push), so a change can be tried on the phone before it is merged.
+# - On every pull request: added to a "preview" pre-release for that PR. Each build's APK
+#   has a unique name (build number) and older ones are kept.
 
 on:
   push:
@@ -87,12 +87,20 @@ jobs:
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
+        # One pre-release per PR. Every build adds its own uniquely named APK, and older
+        # builds are kept so each version stays downloadable.
         run: |
           TAG="preview-pr${{ github.event.pull_request.number }}"
-          gh release delete "$TAG" --repo "${{ github.repository }}" --cleanup-tag --yes || true
-          gh release create "$TAG" "${{ steps.apk.outputs.name }}" \
-            --repo "${{ github.repository }}" \
-            --target "${{ github.event.pull_request.head.sha }}" \
-            --title "Preview: PR #${{ github.event.pull_request.number }} (build ${{ github.run_number }})" \
-            --notes "Test build of pull request #${{ github.event.pull_request.number }}. On your Android phone, tap **${{ steps.apk.outputs.name }}** below to download it, then open the file to install. If Android asks, allow installs from your browser or Files app." \
-            --prerelease
+          REPO="${{ github.repository }}"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.apk.outputs.name }}" --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" \
+              --title "Preview: PR #${{ github.event.pull_request.number }} (latest: build ${{ github.run_number }})"
+          else
+            gh release create "$TAG" "${{ steps.apk.outputs.name }}" \
+              --repo "$REPO" \
+              --target "${{ github.event.pull_request.head.sha }}" \
+              --title "Preview: PR #${{ github.event.pull_request.number }} (latest: build ${{ github.run_number }})" \
+              --notes "Test builds of pull request #${{ github.event.pull_request.number }}. The highest build number is the newest. On your Android phone, tap an APK below to download it, then open the file to install. If Android asks, allow installs from your browser or Files app." \
+              --prerelease
+          fi
