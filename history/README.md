@@ -21,8 +21,8 @@ Schematic boards keep their own short names (v1 to v5 and on), and each Ascend v
 | Clickable schematic | A frozen board on the [interactive schematic](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY). Press Play on it to tap through that version. |
 | Schematic source | [`schematics/`](schematics/), one file per version |
 | Spec at that time | [`spec/`](spec/) |
-| App code | A GitHub release whose tag points at the exact commit |
-| Android APK | Attached to that GitHub release, from 0.5.2 on |
+| App code | A link to the exact commit the build was made from |
+| Android APK | `Ascend-<version>-<name>.apk` in the project's `releases/` files, from 0.5.2 on |
 
 ## Versions
 
@@ -32,9 +32,9 @@ Schematic boards keep their own short names (v1 to v5 and on), and each Ascend v
 | **0.2 · Dark Arena** | Design | 7 Dec 2026 | Dark game style from the reference image, big avatar panel, bottom tab bar, RPG stat bars, 30-day mirrored graph | [v2](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-2-dark-tab-bar) · [source](schematics/v2-dark-tab-bar.dc.html) | None (design only) |
 | **0.3 · No Tabs** | Design | 7 Dec 2026 | Tab bar removed, single home screen, gear bottom-right, + to add routines | [v3](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-3-gear-add-routine) · [source](schematics/v3-gear-add-routine.dc.html) | None (design only) |
 | **0.4 · Calendar Anchor** | Design | 7 Dec 2026 | Month calendar pinned at the bottom with the gear beside it | [v4](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-4-calendar-footer) · [source](schematics/v4-calendar-footer.dc.html) | None (design only) |
-| **0.5 · First Install** | App | 7 Dec 2026 | First real Android app (build 2), built from the 7 Dec design: big avatar header, stats box, routine cards, pinned calendar, settings top-right with pictures and 12 themes, year view, focus timer, data kept on the phone. Spec: [at 0.5](spec/spec-at-0.5-first-install.md) | [v4.1](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-4b-first-app-build) · [source](schematics/v4.1-first-app-build.dc.html) | [Release](https://github.com/akhyarahmed2020-ui/ascend-/releases/tag/ascend-0.5-first-install) · APK not kept (see note) |
-| **0.5.1 · S24 Fit** | Fix | 7 Dec 2026 | Home screen fits the real S24 height. Night card no longer hidden, titles not cut, calendar always 16 per row, streak text no longer overlaps, empty graph shows faint bars (build 3) | [v4.1](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-4b-first-app-build) (no design change) | [Release](https://github.com/akhyarahmed2020-ui/ascend-/releases/tag/ascend-0.5.1-s24-fit) · APK not kept (see note) |
-| **0.5.2 · Safe Reset** | Fix | 8 Dec 2026 | Big reset button replaced by a small "Advanced · reset all progress…" link at the bottom of Settings that only works after typing RESET (build 4). Spec: [at 0.5.2](spec/spec-at-0.5.2-safe-reset.md) | [v5](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-5-hero-header-themes) · [source](schematics/v5-hero-header-themes.dc.html) | [Release + APK](https://github.com/akhyarahmed2020-ui/ascend-/releases/tag/ascend-0.5.2-safe-reset) |
+| **0.5 · First Install** | App | 7 Dec 2026 | First real Android app (build 2), built from the 7 Dec design: big avatar header, stats box, routine cards, pinned calendar, settings top-right with pictures and 12 themes, year view, focus timer, data kept on the phone. Spec: [at 0.5](spec/spec-at-0.5-first-install.md) | [v4.1](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-4b-first-app-build) · [source](schematics/v4.1-first-app-build.dc.html) | [Code at 5eaec70](https://github.com/akhyarahmed2020-ui/ascend-/tree/5eaec70256c07674320fea6c7745e3744861f8d0) · APK not kept (see note) |
+| **0.5.1 · S24 Fit** | Fix | 7 Dec 2026 | Home screen fits the real S24 height. Night card no longer hidden, titles not cut, calendar always 16 per row, streak text no longer overlaps, empty graph shows faint bars (build 3) | [v4.1](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-4b-first-app-build) (no design change) | [Code at 9afeca7](https://github.com/akhyarahmed2020-ui/ascend-/tree/9afeca730f78d90ddc202c00c56716614c15af88) · APK not kept (see note) |
+| **0.5.2 · Safe Reset** | Fix | 8 Dec 2026 | Big reset button replaced by a small "Advanced · reset all progress…" link at the bottom of Settings that only works after typing RESET (build 4). Spec: [at 0.5.2](spec/spec-at-0.5.2-safe-reset.md) | [v5](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-History-5-hero-header-themes) · [source](schematics/v5-hero-header-themes.dc.html) | [Code at 9653db7](https://github.com/akhyarahmed2020-ui/ascend-/tree/9653db7bf40d2c3cddab5a067a20bac333ee9dbc) · APK: `Ascend-0.5.2-safe-reset.apk` in the project's `releases/` files |
 
 The live, still-changing design is always the [Main board](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-Main). Ideas planned for later sit on the [Future updates board](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY#artboard-Future).
 
@@ -49,5 +49,5 @@ The live, still-changing design is always the [Main board](https://claude.ai/art
 1. Pick the number and a short name using the rules above.
 2. Freeze the schematic: copy the Main board to a new `History-<n>-<name>` board and save its source in `schematics/`.
 3. If the spec changed, export it to `spec/spec-at-<version>-<name>.md`.
-4. For an app build, create a GitHub release tagged `ascend-<version>-<name>` on the exact commit and attach the APK as `Ascend-<version>-<name>.apk`.
+4. For an app build, link the exact commit and keep the APK as `Ascend-<version>-<name>.apk` in the project's `releases/` files.
 5. Add a row to the table above.
