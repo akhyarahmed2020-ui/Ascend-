@@ -7,6 +7,7 @@ A phone app (iPhone and Android) that gamifies everyday life, especially the bor
 | Path | What it is |
 | --- | --- |
 | [`docs/SPEC.md`](docs/SPEC.md) | Master feature spec: only what has been agreed so far. |
+| [`history/`](history/README.md) | Version history: every design update, app build and fix, with the schematic, spec and code as they were. |
 | [`design/`](design/) | Interactive schematic of the home dashboard (S24 Ultra mockup). [Live version](https://claude.ai/artifact/84t5KsAnHvBRxnp5teYvWY). |
 
 The spec and schematic are the source of truth for the design. The app itself has not been built yet.
